@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Dashboard – NetFlicks</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .month{ display:grid; grid-template-columns:repeat(7,1fr); gap:.4rem; max-width:900px; margin:1rem 0 }
+    .day{ background:#1a1a1a; border-radius:6px; padding:.6rem .4rem; font-size:.75rem; min-height:90px }
+    .day .date{ font-weight:700; margin-bottom:.3rem }
+    .bar{ height:6px; border-radius:2px; margin:2px 0 }
+    .horror{background:#c000ff}.gaming{background:#00c3ff}.sports{background:#00ff9d}.romance{background:#ff4d7a}.health{background:#00aaff}.lgbtq{background:#ff9000}
+    .time{ color:#888; font-size:.65rem }
+    .dow-header{display:grid;grid-template-columns:repeat(7,1fr);gap:.4rem;max-width:900px;font-size:.8rem;font-weight:600;color:#aaa;margin-bottom:.2rem}
+    .key{display:flex;gap:1rem;margin:.8rem 0;font-size:.8rem;flex-wrap:wrap}
+    .key-item{display:flex;align-items:center;gap:.4rem}.key-box{width:14px;height:14px;border-radius:2px}
+    .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-top:1.2rem}
+    .card{background:#1a1a1a;padding:1rem;border-radius:6px}.card h4{margin-bottom:.3rem;color:#fff}.card span{font-size:1.4rem;font-weight:700}.micro{font-size:.65rem;color:#888;margin-top:.3rem}
+  </style>
+</head>
+<body>
+  <script src="js/app.js"></script>
+  <main>
+    <h2>June 2025 viewing log</h2>
+
+    <!-- Colour Key -->
+    <div class="key">
+      <div class="key-item"><div class="key-box horror"></div><span>Horror</span></div>
+      <div class="key-item"><div class="key-box gaming"></div><span>Gaming</span></div>
+      <div class="key-item"><div class="key-box sports"></div><span>Sports</span></div>
+      <div class="key-item"><div class="key-box romance"></div><span>Romance</span></div>
+      <div class="key-item"><div class="key-box health"></div><span>Drama</span></div>
+      <div class="key-item"><div class="key-box lgbtq"></div><span>LGBTQ</span></div>
+    </div>
+
+    <!-- Day-of-Week Header -->
+    <div class="dow-header"><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div></div>
+    <div class="month" id="calendar"></div>
+
+    <h3>Quick stats</h3>
+    <div class="stats">
+      <div class="card"><h4>Horror</h4><span id="c-horror">--</span> %</div>
+      <div class="card"><h4>Gaming</h4><span id="c-game">--</span> %</div>
+      <div class="card"><h4>Sports</h4><span id="c-ski">--</span> %</div>
+      <div class="card"><h4>Romance</h4><span id="c-rom">--</span> %</div>
+      <div class="card"><h4>Drama</h4><span id="c-health">--</span> %</div>
+      <div class="card"><h4>LGBTQ</h4><span id="c-lgbtq">--</span> %</div>
+      <div class="card"><h4>Primary Device</h4><span>RTX-4090-PC</span></div>
+    </div>
+
+    <footer>
+      <a href="#">Help Centre</a> · <a href="#">Jobs</a> · <a href="#">Terms</a> · <a href="#">Privacy</a> · <a href="#">Cookie Preferences</a><br>
+      Service Code: <b>842 817</b><br>© 2025 NetFlicks
+    </footer>
+    <div class="post-play" id="toast">Next episode starts in 5 seconds…</div>
+
+    <script>
+      /*  =====  DASHBOARD DATA  (inside dashboard.html only)  =====  */
+      const base = "https://image.tmdb.org/t/p/w500";
+      const diary = [
+        /* Mon */[{g:'health',t:'19:30-21:15'},{g:'horror',t:'22:00-23:10'}],
+        /* Tue */[{g:'horror',t:'14:00-16:30'},{g:'gaming',t:'17:00-19:00'},{g:'sports',t:'20:00-21:15'},{g:'health',t:'22:30-00:45'}],
+        /* Wed */[{g:'lgbtq',t:'14:30-16:00'},{g:'health',t:'19:15-21:20'},{g:'gaming',t:'22:00-23:10'}],
+        /* Thu */[{g:'health',t:'19:45-22:30'},{g:'sports',t:'22:40-23:25'}],
+        /* Fri */[{g:'romance',t:'20:00-22:00'}],
+        /* Sat */[{g:'romance',t:'21:00-23:10'}],
+        /* Sun */[{g:'romance',t:'20:30-22:40'},{g:'horror',t:'23:15-00:50'}],
+        /* week 2 */
+        /* Mon */[{g:'health',t:'19:20-21:30'},{g:'horror',t:'22:00-23:10'}],
+        /* Tue */[{g:'horror',t:'13:30-15:45'},{g:'gaming',t:'16:00-18:30'},{g:'health',t:'20:00-22:00'},{g:'horror',t:'22:30-01:00'}],
+        /* Wed */[{g:'health',t:'19:00-21:20'},{g:'gaming',t:'22:00-23:10'}],
+        /* Thu */[{g:'health',t:'19:30-21:50'},{g:'gaming',t:'22:00-23:10'}],
+        /* Fri */[{g:'romance',t:'20:15-22:30'}],
+        /* Sat */[{g:'romance',t:'20:00-22:00'}],
+        /* Sun */[{g:'romance',t:'21:00-23:20'}],
+        /* week 3 */
+        /* Mon */[{g:'health',t:'19:40-21:50'},{g:'horror',t:'22:00-23:10'}],
+        /* Tue */[{g:'lgbtq',t:'14:45-17:00'},{g:'gaming',t:'17:30-20:00'},{g:'sports',t:'20:30-21:45'},{g:'health',t:'22:00-00:30'}],
+        /* Wed */[{g:'health',t:'19:10-21:00'},{g:'gaming',t:'22:00-23:10'}],
+        /* Thu */[{g:'health',t:'19:25-21:15'},{g:'sports',t:'21:30-22:20'}],
+        /* Fri */[{g:'romance',t:'20:00-22:10'}],
+        /* Sat */[{g:'romance',t:'20:30-22:45'},{g:'horror',t:'23:30-01:10'}],
+        /* Sun */[{g:'romance',t:'20:00-22:00'}],
+        /* week 4 */
+        /* Mon */[{g:'health',t:'19:15-21:25'},{g:'horror',t:'22:00-23:10'}],
+        /* Tue */[{g:'horror',t:'15:00-17:30'},{g:'gaming',t:'18:00-20:30'},{g:'health',t:'21:00-23:00'},{g:'horror',t:'23:30-01:30'}],
+        /* Wed */[{g:'health',t:'19:00-21:30'},{g:'sports',t:'22:00-22:45'}],
+        /* Thu */[{g:'health',t:'20:00-21:20'},{g:'gaming',t:'22:00-22:30'}],
+        /* Fri */[{g:'romance',t:'20:00-22:15'}],
+        /* Sat */[{g:'romance',t:'21:00-23:30'}],
+        /* Sun */[{g:'romance',t:'20:00-22:20'}]
+      ];
+      /*  single LGBTQ title on Wed 14:30  */
+      diary[2][0].title="The Pass";diary[2][0].g="lgbtq";
+
+      const counts={horror:0,gaming:0,sports:0,romance:0,health:0,lgbtq:0};
+      const cal=document.getElementById('calendar');
+      diary.forEach((day,i)=>{
+        const cell=document.createElement('div');cell.className='day';
+        cell.innerHTML=`<div class="date">${i+1}</div>`;
+        day.forEach(b=>{
+          const bar=document.createElement('div');bar.className='bar '+b.g;
+          const time=document.createElement('div');time.className='time';time.textContent=b.t;
+          cell.appendChild(bar);cell.appendChild(time);
+          counts[b.g]++;
+        });
+        cal.appendChild(cell);
+      });
+      const total = Object.values(counts).reduce((a, b) => a + b, 0);
+document.getElementById('c-horror').textContent = (counts.horror * 100 / total).toFixed(1);
+document.getElementById('c-game').textContent = (counts.gaming * 100 / total).toFixed(1);
+document.getElementById('c-ski').textContent = (counts.sports * 100 / total).toFixed(1);
+document.getElementById('c-rom').textContent = (counts.romance * 100 / total).toFixed(1);
+document.getElementById('c-health').textContent = (counts.health * 100 / total).toFixed(1);
+document.getElementById('c-lgbtq').textContent = (counts.lgbtq * 100 / total).toFixed(1);
+    </script>
+</body>
+</html>
